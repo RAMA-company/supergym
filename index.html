@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymTrack Pro - Smart Gym Management</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--success);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 5px;
+            margin-bottom: 30px;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px 0;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: var(--card-shadow);
+        }
+
+        .panel {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title i {
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-header i {
+            font-size: 1.5rem;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .progress-container {
+            margin: 25px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--light-gray);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #35b9e0;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #e11d74;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 600;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: rgba(76, 201, 240, 0.2);
+            color: var(--success);
+        }
+
+        .status-expired {
+            background: rgba(247, 37, 133, 0.2);
+            color: var(--danger);
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            height: 350px;
+        }
+
+        .member-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .member-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .member-info p {
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .pwa-install {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 50px;
+            padding: 12px 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 100;
+            animation: pulse 2s infinite;
+            display: none;
+        }
+
+        .login-container {
+            max-width: 450px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+
+        .login-logo {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--secondary);
+        }
+
+        .login-switch {
+            margin-top: 25px;
+            color: var(--gray);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .login-switch:hover {
+            color: var(--primary);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px 25px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification i {
+            font-size: 1.5rem;
+        }
+
+        .notification-success i {
+            color: var(--success);
+        }
+
+        .notification-error i {
+            color: var(--danger);
+        }
+
+        .notification-info i {
+            color: var(--primary);
+        }
+
+        .notification-content h4 {
+            margin-bottom: 5px;
+        }
+
+        .notification-content p {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(67, 97, 238, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .logo {
+                justify-content: center;
+            }
+            
+            .panel {
+                padding: 20px 15px;
+            }
+            
+            .login-container {
+                padding: 30px 20px;
+                margin: 20px auto;
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-logo">
+            <i class="fas fa-dumbbell"></i>
+        </div>
+        <h2 class="login-title">GymTrack Pro</h2>
+        <div class="form-group">
+            <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email">
+        </div>
+        <button class="btn btn-block" id="memberLoginBtn">Member Login</button>
+        <button class="btn btn-block" id="adminLoginBtn" style="background: var(--secondary); margin-top: 10px;">Admin Login</button>
+        <div class="login-switch" id="demoLoginBtn">Use Demo Account</div>
+    </div>
+
+    <!-- Main Application (Hidden until login) -->
+    <div id="appContainer" style="display: none;">
+        <div class="container">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-dumbbell"></i>
+                    <h1>GymTrack Pro</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-email" id="currentUserEmail">user@example.com</div>
+                    <button class="btn btn-danger" id="logoutBtn">Logout</button>
+                </div>
+            </header>
+
+            <div class="nav-tabs">
+                <div class="tab active" data-tab="dashboard">Dashboard</div>
+                <div class="tab" data-tab="members">Members</div>
+                <div class="tab" data-tab="analytics">Analytics</div>
+                <div class="tab" data-tab="admin">Admin</div>
+            </div>
+
+            <!-- Dashboard Panel -->
+            <div class="panel active" id="dashboardPanel">
+                <h2 class="panel-title"><i class="fas fa-tachometer-alt"></i> Dashboard Overview</h2>
+                
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-users"></i>
+                            <h3>Members</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-value" id="totalMembers">142</div>
+                            <p>Total registered members</p>
+                            <div class="progress-container">
+                                <div class="progress-label">
+                                    <span>Active Members</span>
+                                    <span id="activePercent">78%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="activeProgress" style="width: 78%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-calendar-check"></i>
+                            <h3>Subscriptions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats">
+                                <div class="stat">
+                                    <div class="stat-value" id="expiringCount">32</div>
+                                    <div class="stat-label">Expiring Soon</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value" id="newMembers">15</div>
+                                    <div class="stat-label">New This Month</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-success btn-block" id="renewBtn">Renew Subscriptions</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>Progress</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats">
+                                <div class="stat">
+                                    <div class="stat-value" id="avgWeightLoss">4.2kg</div>
+                                    <div class="stat-label">Avg Weight Loss</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value" id="activeLogs">68%</div>
+                                    <div class="stat-label">Active Logs</div>
+                                </div>
+                            </div>
+                            <p id="submissionStats">Last week: +124 submissions</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="panel-title"><i class="fas fa-bell"></i> Recent Activities</h3>
+                
+                <div class="table-container">
+                    <table id="activityTable">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Activity</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Members Panel -->
+            <div class="panel" id="membersPanel">
+                <h2 class="panel-title"><i class="fas fa-users"></i> Member Management</h2>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-search"></i>
+                        <h3>Search & Filter</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <input type="text" id="memberSearch" class="form-control" placeholder="Search members by name or email...">
+                        </div>
+                        <div class="form-group">
+                            <select id="memberFilter" class="form-control">
+                                <option>All Members</option>
+                                <option>Active Subscriptions</option>
+                                <option>Expired Subscriptions</option>
+                                <option>New This Month</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-block" id="applyFilterBtn">Apply Filters</button>
+                    </div>
+                </div>
+                
+                <h3 class="panel-title"><i class="fas fa-list"></i> Member List</h3>
+                
+                <div class="table-container">
+                    <table id="memberTable">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Email</th>
+                                <th>Subscription</th>
+                                <th>Last Update</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Panel -->
+            <div class="panel" id="analyticsPanel">
+                <h2 class="panel-title"><i class="fas fa-chart-bar"></i> Performance Analytics</h2>
+                
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-weight"></i>
+                            <h3>Weight Progress</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="weightChart"></canvas>
+                            </div>
+                            <p id="avgWeightText">Average weight loss: <span id="avgLossValue">3.8</span>kg per member</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-running"></i>
+                            <h3>Activity Trends</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="activityChart"></canvas>
+                            </div>
+                            <p id="activityTrend">+18% activity compared to last month</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="panel-title"><i class="fas fa-user-check"></i> Top Performers</h3>
+                
+                <div class="card">
+                    <div class="card-body" id="topPerformers">
+                        <!-- Filled by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Panel -->
+            <div class="panel" id="adminPanel">
+                <h2 class="panel-title"><i class="fas fa-cog"></i> Administration</h2>
+                
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-user-plus"></i>
+                            <h3>Add New Member</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="newMemberName" class="form-control" placeholder="Enter full name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="newMemberEmail" class="form-control" placeholder="Enter email">
+                            </div>
+                            <div class="form-group">
+                                <label>Subscription Period</label>
+                                <select id="subscriptionPeriod" class="form-control">
+                                    <option value="1">1 Month</option>
+                                    <option value="3">3 Months</option>
+                                    <option value="6">6 Months</option>
+                                    <option value="12">1 Year</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Initial Weight (kg)</label>
+                                <input type="number" id="initialWeight" class="form-control" placeholder="Enter weight">
+                            </div>
+                            <button class="btn btn-success btn-block" id="registerMemberBtn">Register Member</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-sync-alt"></i>
+                            <h3>Renew Membership</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Select Member</label>
+                                <select id="renewMemberSelect" class="form-control">
+                                    <!-- Filled by JavaScript -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Renewal Period</label>
+                                <select id="renewalPeriod" class="form-control">
+                                    <option value="1">1 Month</option>
+                                    <option value="3">3 Months</option>
+                                    <option value="6">6 Months</option>
+                                    <option value="12">1 Year</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-block" id="renewMembershipBtn">Renew Membership</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-envelope"></i>
+                            <h3>Email Notifications</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Notification Type</label>
+                                <select id="notificationType" class="form-control">
+                                    <option>Subscription Reminder</option>
+                                    <option>Progress Report</option>
+                                    <option>Special Offer</option>
+                                    <option>Gym Updates</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Recipients</label>
+                                <select id="notificationRecipients" class="form-control">
+                                    <option>All Active Members</option>
+                                    <option>Expiring Soon</option>
+                                    <option>Specific Member</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-block" id="sendNotificationBtn">Send Notification</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="panel-title"><i class="fas fa-history"></i> System Logs</h3>
+                
+                <div class="table-container">
+                    <table id="systemLogsTable">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Action</th>
+                                <th>Performed By</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="pwa-install" id="installPWA">
+            <i class="fas fa-download"></i>
+            Install App
+        </div>
+        
+        <footer>
+            <p>GymTrack Pro &copy; 2023 | Progressive Web App for Smart Gym Management</p>
+            <p>Offline Capable | Real-time Analytics | Google Sheets Integration</p>
+        </footer>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <div class="notification-content">
+            <h4>Success</h4>
+            <p>Action completed successfully</p>
+        </div>
+    </div>
+
+    <script>
+        // App Data and State
+        const appState = {
+            currentUser: null,
+            isAdmin: false,
+            members: [],
+            activities: [],
+            systemLogs: []
+        };
+
+        // Initialize the application
+        function initApp() {
+            setupEventListeners();
+            loadDemoData();
+            checkInstallPrompt();
+            checkOnlineStatus();
+        }
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Login Buttons
+            document.getElementById('memberLoginBtn').addEventListener('click', memberLogin);
+            document.getElementById('adminLoginBtn').addEventListener('click', adminLogin);
+            document.getElementById('demoLoginBtn').addEventListener('click', demoLogin);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            // Tab Navigation
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', switchTab);
+            });
+            
+            // Admin Actions
+            document.getElementById('registerMemberBtn').addEventListener('click', registerMember);
+            document.getElementById('renewMembershipBtn').addEventListener('click', renewMembership);
+            document.getElementById('sendNotificationBtn').addEventListener('click', sendNotification);
+            document.getElementById('applyFilterBtn').addEventListener('click', applyMemberFilter);
+            document.getElementById('renewBtn').addEventListener('click', bulkRenewSubscriptions);
+        }
+
+        // Login Functions
+        function memberLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            if (!validateEmail(email)) {
+                showNotification('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            // In a real app, this would call the API to verify the member
+            appState.currentUser = email;
+            appState.isAdmin = false;
+            showApp();
+            showNotification('Member login successful!', 'success');
+        }
+
+        function adminLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            if (!validateEmail(email)) {
+                showNotification('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            // In a real app, this would verify admin credentials
+            appState.currentUser = email;
+            appState.isAdmin = true;
+            showApp();
+            showNotification('Admin login successful!', 'success');
+        }
+
+        function demoLogin() {
+            appState.currentUser = 'demo@example.com';
+            appState.isAdmin = true;
+            showApp();
+            showNotification('Demo admin account loaded', 'info');
+        }
+
+        function logout() {
+            appState.currentUser = null;
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginEmail').value = '';
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('currentUserEmail').textContent = appState.currentUser;
+            
+            // Show admin tab only for admins
+            document.querySelector('.tab[data-tab="admin"]').style.display = appState.isAdmin ? 'block' : 'none';
+            
+            // Initialize the dashboard
+            updateDashboard();
+            renderMemberTable();
+            renderSystemLogs();
+            renderTopPerformers();
+            initCharts();
+        }
+
+        // Tab Navigation
+        function switchTab(e) {
+            const tab = e.currentTarget;
+            const tabName = tab.getAttribute('data-tab');
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(t => {
+                t.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            tab.classList.add('active');
+            
+            // Hide all panels
+            document.querySelectorAll('.panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // Show corresponding panel
+            document.getElementById(`${tabName}Panel`).classList.add('active');
+            
+            // Refresh data if needed
+            if (tabName === 'analytics') {
+                initCharts();
+            }
+        }
+
+        // Admin Functions
+        function registerMember() {
+            const name = document.getElementById('newMemberName').value.trim();
+            const email = document.getElementById('newMemberEmail').value.trim();
+            const period = document.getElementById('subscriptionPeriod').value;
+            const weight = document.getElementById('initialWeight').value;
+            
+            if (!name || !email || !weight) {
+                showNotification('Please fill all fields', 'error');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showNotification('Please enter a valid email', 'error');
+                return;
+            }
+            
+            // Create new member object
+            const today = new Date();
+            const endDate = new Date();
+            endDate.setMonth(today.getMonth() + parseInt(period));
+            
+            const newMember = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                startDate: today.toISOString().split('T')[0],
+                endDate: endDate.toISOString().split('T')[0],
+                weightLogs: [{
+                    date: today.toISOString().split('T')[0],
+                    weight: parseFloat(weight)
+                }],
+                status: 'active',
+                lastUpdate: today.toISOString().split('T')[0]
+            };
+            
+            // Add to members array
+            appState.members.push(newMember);
+            
+            // Add to system logs
+            addSystemLog('Member Added', `Added new member: ${name} (${email})`);
+            
+            // Clear form
+            document.getElementById('newMemberName').value = '';
+            document.getElementById('newMemberEmail').value = '';
+            document.getElementById('initialWeight').value = '';
+            
+            // Update UI
+            renderMemberTable();
+            updateDashboard();
+            updateRenewMemberSelect();
+            
+            showNotification(`Member ${name} registered successfully! Welcome email sent.`, 'success');
+        }
+
+        function renewMembership() {
+            const memberId = document.getElementById('renewMemberSelect').value;
+            const period = document.getElementById('renewalPeriod').value;
+            
+            if (!memberId) {
+                showNotification('Please select a member', 'error');
+                return;
+            }
+            
+            const member = appState.members.find(m => m.id == memberId);
+            if (!member) return;
+            
+            // Calculate new end date
+            const currentEndDate = new Date(member.endDate);
+            currentEndDate.setMonth(currentEndDate.getMonth() + parseInt(period));
+            
+            // Update member
+            member.endDate = currentEndDate.toISOString().split('T')[0];
+            member.status = 'active';
+            
+            // Add to system logs
+            addSystemLog('Membership Renewed', `Renewed membership for ${member.name} for ${period} months`);
+            
+            // Update UI
+            renderMemberTable();
+            updateDashboard();
+            
+            showNotification(`Membership renewed for ${member.name} until ${member.endDate}`, 'success');
+        }
+
+        function bulkRenewSubscriptions() {
+            const expiringMembers = appState.members.filter(m => {
+                const endDate = new Date(m.endDate);
+                const today = new Date();
+                const diffTime = endDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays <= 30 && m.status === 'active';
+            });
+            
+            if (expiringMembers.length === 0) {
+                showNotification('No expiring subscriptions found', 'info');
+                return;
+            }
+            
+            // Renew all for 1 month
+            expiringMembers.forEach(member => {
+                const currentEndDate = new Date(member.endDate);
+                currentEndDate.setMonth(currentEndDate.getMonth() + 1);
+                member.endDate = currentEndDate.toISOString().split('T')[0];
+            });
+            
+            // Add to system logs
+            addSystemLog('Bulk Renewal', `Renewed ${expiringMembers.length} memberships for 1 month`);
+            
+            // Update UI
+            renderMemberTable();
+            updateDashboard();
+            
+            showNotification(`Renewed ${expiringMembers.length} memberships for 1 month`, 'success');
+        }
+
+        function sendNotification() {
+            const type = document.getElementById('notificationType').value;
+            const recipients = document.getElementById('notificationRecipients').value;
+            
+            // Add to system logs
+            addSystemLog('Email Sent', `Sent ${type} to ${recipients}`);
+            
+            showNotification(`Notification sent to ${recipients}`, 'success');
+        }
+
+        function applyMemberFilter() {
+            renderMemberTable();
+        }
+
+        // Data Rendering
+        function renderMemberTable() {
+            const tableBody = document.getElementById('memberTable').querySelector('tbody');
+            tableBody.innerHTML = '';
+            
+            const searchTerm = document.getElementById('memberSearch').value.toLowerCase();
+            const filter = document.getElementById('memberFilter').value;
+            
+            const filteredMembers = appState.members.filter(member => {
+                // Apply search filter
+                if (searchTerm && 
+                    !member.name.toLowerCase().includes(searchTerm) && 
+                    !member.email.toLowerCase().includes(searchTerm)) {
+                    return false;
+                }
+                
+                // Apply status filter
+                if (filter === 'Active Subscriptions' && member.status !== 'active') return false;
+                if (filter === 'Expired Subscriptions' && member.status !== 'expired') return false;
+                
+                return true;
+            });
+            
+            filteredMembers.forEach(member => {
+                const row = document.createElement('tr');
+                
+                // Calculate days until expiration
+                const endDate = new Date(member.endDate);
+                const today = new Date();
+                const diffTime = endDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                row.innerHTML = `
+                    <td>${member.name}</td>
+                    <td>${member.email}</td>
+                    <td>${member.endDate} (${diffDays > 0 ? diffDays + ' days' : 'Expired'})</td>
+                    <td>${member.lastUpdate}</td>
+                    <td><span class="status-badge ${member.status === 'active' ? 'status-active' : 'status-expired'}">${member.status}</span></td>
+                    <td>
+                        <button class="btn edit-member" data-id="${member.id}" style="padding: 8px 12px; font-size: 0.9rem;">Edit</button>
+                        <button class="btn btn-danger remove-member" data-id="${member.id}" style="padding: 8px 12px; font-size: 0.9rem;">Remove</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.edit-member').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const memberId = e.target.getAttribute('data-id');
+                    editMember(memberId);
+                });
+            });
+            
+            document.querySelectorAll('.remove-member').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const memberId = e.target.getAttribute('data-id');
+                    removeMember(memberId);
+                });
+            });
+        }
+
+        function renderSystemLogs() {
+            const tableBody = document.getElementById('systemLogsTable').querySelector('tbody');
+            tableBody.innerHTML = '';
+            
+            // Show latest logs first
+            const reversedLogs = [...appState.systemLogs].reverse();
+            
+            reversedLogs.forEach(log => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${log.timestamp}</td>
+                    <td>${log.action}</td>
+                    <td>${log.performedBy}</td>
+                    <td>${log.details}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function renderTopPerformers() {
+            const container = document.getElementById('topPerformers');
+            container.innerHTML = '';
+            
+            // Sort members by weight loss
+            const performers = [...appState.members]
+                .filter(m => m.weightLogs.length > 1)
+                .map(m => {
+                    const initialWeight = m.weightLogs[0].weight;
+                    const currentWeight = m.weightLogs[m.weightLogs.length - 1].weight;
+                    const loss = initialWeight - currentWeight;
+                    return {...m, weightLoss: loss};
+                })
+                .sort((a, b) => b.weightLoss - a.weightLoss)
+                .slice(0, 3);
+            
+            performers.forEach((member, index) => {
+                const performerCard = document.createElement('div');
+                performerCard.className = 'member-card';
+                
+                // Calculate monthly loss
+                const monthlyLoss = member.weightLoss / Math.max(1, member.weightLogs.length / 4);
+                
+                performerCard.innerHTML = `
+                    <div class="member-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="member-info">
+                        <h3>${member.name} ${index === 0 ? '<span style="color:gold;">🏆</span>' : ''}</h3>
+                        <p>${member.email} | Member since: ${member.startDate}</p>
+                        <p>Total weight loss: ${member.weightLoss.toFixed(1)}kg | Last month: ${monthlyLoss.toFixed(1)}kg</p>
+                    </div>
+                `;
+                
+                container.appendChild(performerCard);
+            });
+            
+            if (performers.length === 0) {
+                container.innerHTML = '<p>No performance data available yet</p>';
+            }
+        }
+
+        function updateDashboard() {
+            // Calculate stats
+            const totalMembers = appState.members.length;
+            const activeMembers = appState.members.filter(m => m.status === 'active').length;
+            const activePercent = totalMembers > 0 ? Math.round((activeMembers / totalMembers) * 100) : 0;
+            
+            const today = new Date();
+            const expiringSoon = appState.members.filter(m => {
+                const endDate = new Date(m.endDate);
+                const diffTime = endDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays <= 30 && m.status === 'active';
+            }).length;
+            
+            // Calculate average weight loss
+            let totalLoss = 0;
+            let membersWithLoss = 0;
+            
+            appState.members.forEach(m => {
+                if (m.weightLogs.length > 1) {
+                    const initial = m.weightLogs[0].weight;
+                    const current = m.weightLogs[m.weightLogs.length - 1].weight;
+                    totalLoss += (initial - current);
+                    membersWithLoss++;
+                }
+            });
+            
+            const avgLoss = membersWithLoss > 0 ? (totalLoss / membersWithLoss) : 0;
+            
+            // Update UI
+            document.getElementById('totalMembers').textContent = totalMembers;
+            document.getElementById('activePercent').textContent = `${activePercent}%`;
+            document.getElementById('activeProgress').style.width = `${activePercent}%`;
+            document.getElementById('expiringCount').textContent = expiringSoon;
+            document.getElementById('newMembers').textContent = appState.members.filter(m => {
+                const joinDate = new Date(m.startDate);
+                const diffTime = today - joinDate;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays <= 30;
+            }).length;
+            
+            document.getElementById('avgWeightLoss').textContent = `${avgLoss.toFixed(1)}kg`;
+            document.getElementById('activeLogs').textContent = `${Math.round((membersWithLoss / totalMembers) * 100)}%`;
+            
+            // Update activity table
+            const activityBody = document.getElementById('activityTable').querySelector('tbody');
+            activityBody.innerHTML = '';
+            
+            // Show latest activities
+            const recentActivities = [...appState.activities].reverse().slice(0, 5);
+            
+            recentActivities.forEach(activity => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${activity.member}</td>
+                    <td>${activity.action}</td>
+                    <td>${activity.time}</td>
+                    <td><span class="status-badge status-active">${activity.status}</span></td>
+                `;
+                activityBody.appendChild(row);
+            });
+        }
+
+        function initCharts() {
+            // Weight Chart
+            const weightCtx = document.getElementById('weightChart').getContext('2d');
+            
+            // Get weight data for the first member with multiple logs
+            const memberWithLogs = appState.members.find(m => m.weightLogs.length > 1);
+            const weightData = memberWithLogs ? memberWithLogs.weightLogs : [];
+            
+            const labels = weightData.map(log => log.date);
+            const weights = weightData.map(log => log.weight);
+            
+            new Chart(weightCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Weight (kg)',
+                        data: weights,
+                        borderColor: '#4361ee',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+            
+            // Activity Chart
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            
+            // Generate activity data
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const activityData = days.map(() => Math.floor(Math.random() * 100) + 50);
+            
+            new Chart(activityCtx, {
+                type: 'bar',
+                data: {
+                    labels: days,
+                    datasets: [{
+                        label: 'Activity Level',
+                        data: activityData,
+                        backgroundColor: '#4361ee'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Helper Functions
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('i');
+            const title = notification.querySelector('h4');
+            const content = notification.querySelector('p');
+            
+            // Set notification content
+            title.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+            content.textContent = message;
+            
+            // Set icon and color
+            icon.className = `fas fa-${type === 'error' ? 'exclamation-circle' : type === 'info' ? 'info-circle' : 'check-circle'}`;
+            notification.className = `notification notification-${type} show`;
+            
+            // Auto hide
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function addSystemLog(action, details) {
+            const now = new Date();
+            const timestamp = `${now.toISOString().split('T')[0]} ${now.toLocaleTimeString()}`;
+            
+            appState.systemLogs.push({
+                timestamp: timestamp,
+                action: action,
+                performedBy: appState.currentUser,
+                details: details
+            });
+            
+            // Also add to recent activities
+            appState.activities.push({
+                member: action.includes('Member') ? details.split('(')[0].trim() : 'System',
+                action: action,
+                time: `${now.getHours()}:${now.getMinutes()}`,
+                status: 'Processed'
+            });
+            
+            renderSystemLogs();
+            updateDashboard();
+        }
+
+        function updateRenewMemberSelect() {
+            const select = document.getElementById('renewMemberSelect');
+            select.innerHTML = '';
+            
+            appState.members.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member.id;
+                option.textContent = `${member.name} (${member.email})`;
+                select.appendChild(option);
+            });
+        }
+
+        function editMember(memberId) {
+            const member = appState.members.find(m => m.id == memberId);
+            if (!member) return;
+            
+            // In a real app, this would open an edit modal
+            showNotification(`Edit mode for ${member.name}`, 'info');
+        }
+
+        function removeMember(memberId) {
+            const memberIndex = appState.members.findIndex(m => m.id == memberId);
+            if (memberIndex === -1) return;
+            
+            const memberName = appState.members[memberIndex].name;
+            appState.members.splice(memberIndex, 1);
+            
+            // Add to system logs
+            addSystemLog('Member Removed', `Removed member: ${memberName}`);
+            
+            // Update UI
+            renderMemberTable();
+            updateDashboard();
+            updateRenewMemberSelect();
+            
+            showNotification(`Member ${memberName} removed`, 'success');
+        }
+
+        function loadDemoData() {
+            // Create demo members
+            const today = new Date();
+            const oneMonthLater = new Date();
+            oneMonthLater.setMonth(today.getMonth() + 1);
+            
+            const threeMonthsLater = new Date();
+            threeMonthsLater.setMonth(today.getMonth() + 3);
+            
+            appState.members = [
+                {
+                    id: 1,
+                    name: "John Smith",
+                    email: "john@example.com",
+                    startDate: "2023-01-15",
+                    endDate: threeMonthsLater.toISOString().split('T')[0],
+                    weightLogs: [
+                        {date: "2023-01-15", weight: 82},
+                        {date: "2023-02-15", weight: 80},
+                        {date: "2023-03-15", weight: 79},
+                        {date: "2023-04-15", weight: 77},
+                        {date: "2023-05-15", weight: 76},
+                        {date: "2023-06-15", weight: 75}
+                    ],
+                    status: "active",
+                    lastUpdate: "2023-06-15"
+                },
+                {
+                    id: 2,
+                    name: "Emma Johnson",
+                    email: "emma@example.com",
+                    startDate: "2023-03-10",
+                    endDate: oneMonthLater.toISOString().split('T')[0],
+                    weightLogs: [
+                        {date: "2023-03-10", weight: 68},
+                        {date: "2023-04-10", weight: 67},
+                        {date: "2023-05-10", weight: 65},
+                        {date: "2023-06-10", weight: 64}
+                    ],
+                    status: "active",
+                    lastUpdate: "2023-06-10"
+                },
+                {
+                    id: 3,
+                    name: "Michael Brown",
+                    email: "michael@example.com",
+                    startDate: "2023-02-01",
+                    endDate: "2023-05-01",
+                    weightLogs: [
+                        {date: "2023-02-01", weight: 95},
+                        {date: "2023-03-01", weight: 92},
+                        {date: "2023-04-01", weight: 90}
+                    ],
+                    status: "expired",
+                    lastUpdate: "2023-04-01"
+                },
+                {
+                    id: 4,
+                    name: "Sarah Williams",
+                    email: "sarah@example.com",
+                    startDate: "2023-05-20",
+                    endDate: "2023-11-20",
+                    weightLogs: [
+                        {date: "2023-05-20", weight: 72},
+                        {date: "2023-06-20", weight: 70}
+                    ],
+                    status: "active",
+                    lastUpdate: "2023-06-20"
+                }
+            ];
+            
+            // Add initial system logs
+            addSystemLog('System Start', 'Application initialized');
+            addSystemLog('Member Added', 'Added demo members');
+            
+            // Initialize renew member select
+            updateRenewMemberSelect();
+        }
+
+        // PWA Functions
+        function checkInstallPrompt() {
+            let deferredPrompt;
+            const installButton = document.getElementById('installPWA');
+            
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                installButton.style.display = 'flex';
+            });
+            
+            installButton.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response: ${outcome}`);
+                deferredPrompt = null;
+                installButton.style.display = 'none';
+            });
+        }
+
+        function checkOnlineStatus() {
+            window.addEventListener('online', () => {
+                document.body.style.boxShadow = 'inset 0 0 0 3px #4cc9f0';
+                setTimeout(() => {
+                    document.body.style.boxShadow = 'none';
+                }, 2000);
+                showNotification('Back online. Syncing data...', 'info');
+            });
+            
+            window.addEventListener('offline', () => {
+                document.body.style.boxShadow = 'inset 0 0 0 3px #f72585';
+                showNotification('Offline mode. Some features limited.', 'warning');
+            });
+        }
+
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                .then(registration => {
+                    console.log('ServiceWorker registered with scope: ', registration.scope);
+                })
+                .catch(err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+
+        // Initialize the app
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
